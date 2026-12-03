@@ -1,0 +1,354 @@
+local Chests = {}
+
+local function getChestMaxWeight(id)
+    local s = splitString(id, ":")
+    local type = s[1]
+
+    local maxWeight = Config.DefaultChestMaxWeight
+
+    if type == "trunk" then
+        local vehicle = s[3]
+        local thisWeight = Config.Trunks[vehicle]
+
+        maxWeight = Config.DefaultTrunkWeight
+
+        if thisWeight ~= nil then
+            maxWeight = thisWeight
+        end
+    elseif type == "glovebox" then
+        local vehicle = s[3]
+        local thisWeight = Config.Gloveboxes[vehicle]
+        
+        maxWeight = Config.DefaultGloveboxWeight
+
+        if thisWeight ~= nil then
+            maxWeight = thisWeight
+        end
+    elseif type == "chest" then
+        local chestId = s[2]
+        if Config.Chests[chestId] ~= nil then
+		    local thisWeight = Config.Chests[chestId].maxWeight
+        
+            if thisWeight ~= nil then
+                maxWeight = thisWeight
+            end
+	    end
+    elseif type == 'deposit' then
+        maxWeight = 5000
+    elseif type == 'cufar' then
+        maxWeight = 1000
+    end
+
+    return maxWeight
+end
+
+
+local policeWeaps = {
+    "WEAPON_STUNGUN",
+    "WEAPON_FLASHLIGHT",
+    "WEAPON_NIGHTSTICK",
+    "WEAPON_CARBINERIFLE",
+    "WEAPON_PISTOL50",
+    "WEAPON_MILITARYRIFLE",
+    "WEAPON_APPISTOL",
+    "WEAPON_TACTICALRIFLE",
+    "WEAPON_ADVANCEDRIFLE",
+    "WEAPON_SNIPERRIFLE",
+	"policebadge",
+    "WEAPONO_SPECIALCARBINE",
+    "WEAPON_ASSAULTSMG",
+    "WEAPON_PUMPSHOTGUN",
+}
+local sponsorWeaps = {
+    "WEAPON_ASSAULTRIFLE",
+    "WEAPON_SMG",
+    "WEAPON_MACHETE",
+    "WEAPON_SPECIALCARBINE",
+    "WEAPON_PUMPSHOTGUN",
+}
+
+local function isWeaponInList(weapon, list)
+    for _, v in ipairs(list) do
+        if v == weapon then
+            return true
+        end
+    end
+    return false
+end
+
+
+function vRPin.setItemInChest(id, idname, amount)
+    if not (id and idname and amount) then return end
+    if not Chests[id] then
+        local p = promise.new();
+        vRP.getSData({id, function(cdata)
+            p:resolve(cdata)
+        end})
+
+        local rawData = Citizen.Await(p)
+        Chests[id] = json.decode(rawData or '[]') or {}
+    end
+
+    -- print(json.encode(Chests[id][idname]), "setItemInChest")
+    if not Chests[id][idname] then Chests[id][idname] = {} end
+    if amount <= 0 then
+        return (function()
+            Chests[id][idname] = nil;
+        end)()
+    end
+
+    Chests[id][idname].amount = amount
+end
+exports("setItemInChest", vRPin.setItemInChest)
+
+function vRPin.getItemInChest(id, idname)
+    if not (id and idname) then return end
+    if not Chests[id] then
+        local p = promise.new()
+        vRP.getSData({id, function(cdata)
+            p:resolve(cdata)
+        end})
+
+        local rawData = Citizen.Await(p)
+        Chests[id] = json.decode(rawData or '[]') or {}
+    end
+
+    return (Chests[id]?[idname]?.amount or 0)
+end
+exports("getItemInChest", vRPin.getItemInChest)
+
+function vRPin.putIntoChest(idname, amount)
+    local user_id = vRP.getUserId({source})
+    amount = tonumber(amount)
+    if not user_id or type(idname) ~= "string" or not amount or amount <= 0 then return end
+    local chestname = openInventories[user_id]
+    local player = vRP.getUserSource({user_id})
+       	if vRP.isUserInFaction({user_id, "Politia Romana"}) and isWeaponInList(idname, policeWeaps) then
+			return vRPclient.notify(player, {"Nu ai cum sa bagi armele din politie"})
+		end
+    if chestname == nil then return end
+    if chestname:match("tanker") then return vRPclient.notify(player, {"Nu poti face acest lucru."}) end
+    if chestname ~= nil then
+        local items = Chests[chestname] or {}
+        local new_weight = vRP.computeItemsWeight({items})+vRP.getItemWeight({idname})*amount
+       
+        if new_weight <= getChestMaxWeight(chestname) then
+            if amount >= 0 and vRP.tryGetInventoryItem({user_id, idname, amount, true}) then
+                local citem = items[idname]
+
+                if citem ~= nil then
+                    citem.amount = citem.amount+amount
+                else
+                    items[idname] = {amount=amount}
+                end
+
+                Chests[chestname] = items
+            end
+        else
+            vRPclient.notify(player,{"~b~Depozitul este full"})
+        end
+
+        Wait(20)
+        vRPin.getChestItems(chestname, player)
+        INclient.loadPlayerInventory(player, {true})
+    end
+end
+
+function vRPin.takeFromChest(idname, amount)
+    local user_id = vRP.getUserId({source})
+    local chestname = openInventories[user_id]
+    local player = vRP.getUserSource({user_id})
+    if chestname == nil then return end
+    if chestname:match("tanker") then return vRPclient.notify(player, {"Nu poti face acest lucru."}) end
+    if chestname ~= nil then
+        local items = Chests[chestname] or {}
+        local citem = items[idname]
+        amount = tonumber(amount)
+        if not amount or amount <= 0 or not citem or type(citem.amount) ~= "number" then
+            vRPin.getChestItems(chestname, player)
+            INclient.loadPlayerInventory(player, {true})
+            return
+        end
+        if amount <= citem.amount then
+            local new_weight = vRP.getInventoryWeight({user_id})+vRP.getItemWeight({idname})*amount
+            if new_weight <= vRP.getInventoryMaxWeight({user_id}) then
+                vRP.giveInventoryItem({user_id, idname, amount, true})
+                citem.amount = citem.amount-amount
+
+                if citem.amount <= 0 then
+                    items[idname] = nil -- remove item entry
+                end
+
+                Chests[chestname] = items
+            else
+                vRPclient.notify(player,{"~b~Inventarul este plin"})
+            end
+        end
+
+        Wait(20)
+        vRPin.getChestItems(chestname, player)
+        INclient.loadPlayerInventory(player, {true})
+    end
+end
+
+function vRPin.getChestItems(chestname, player, label)
+    if Chests[chestname] then
+        local weight = vRP.computeItemsWeight({Chests[chestname]})
+        local max_weight = getChestMaxWeight(chestname)
+        local items = {}
+        for k,v in pairs(Chests[chestname]) do
+            local item_name,description,weight = vRP.getItemDefinition({k})
+            items[#items+1] = {
+                label = item_name,
+				count = v.amount,
+				description = description,
+				name = k,
+                weight = weight
+            }
+        end
+        INclient.setSecondInventoryItems(player, {items, weight, max_weight, label})
+    else
+        vRP.getSData({chestname, function(cdata)
+            local rawItems = json.decode(cdata) or {}
+            local items = {}
+            local weight = vRP.computeItemsWeight({rawItems})
+            local max_weight = getChestMaxWeight(chestname)
+            for k,v in pairs(rawItems) do
+                local item_name,description,weight = vRP.getItemDefinition({k})
+                items[#items+1] = {
+                    label = item_name,
+                    count = v.amount,
+                    description = description,
+                    name = k,
+                    weight = weight
+                }
+            end
+
+            INclient.setSecondInventoryItems(player, {items, weight, max_weight, label})
+            Chests[chestname] = rawItems
+        end})
+    end
+end
+
+function vRPin.getTrunkItems(id, player, vname)
+    vRP.getSData({id, function(cdata)
+        local rawItems = json.decode(cdata) or {}
+        local items = {}
+        local weight = vRP.computeItemsWeight({rawItems})
+        local max_weight = getChestMaxWeight(id)
+        for k,v in pairs(rawItems) do
+            local item_name,description,weight = vRP.getItemDefinition({k})
+            items[#items+1] = {
+                label = item_name,
+                count = v.amount,
+                description = description,
+                name = k,
+                weight = weight
+            }
+        end
+    end})
+
+    return items, weight, max_weight;
+end
+
+function openTrunk(player, user_id, owner_id, vname, vtype)
+    if not vtype then vtype = "car" end
+    if not (player and user_id and owner_id and vname and vtype) then return end
+    local id = "trunk:user-" .. owner_id .. ":" .. string.lower(vname)
+    if isChestFree(id) then
+        openInventories[user_id] = id
+        INclient.openInventory(player, {"trunk", true})
+        vRPin.getChestItems(id, player)
+
+        local ownerSource = vRP.getUserSource({owner_id})
+        vRPclient.vc_openDoor(ownerSource, {vname,5})
+        vTypes[user_id] = {ownerSource,vname}
+        vRPclient.playAnim(player,{true,{{"mini@repair","fixing_a_player",1}},true})
+    else
+        vRPclient.notify(player,{"Portbagajul este folosit deja."})
+    end
+end
+
+function openGlovebox(player, user_id, owner_id, vname)    
+    local id = "glovebox:user-" .. owner_id .. ":" .. string.lower(vname)
+    if isChestFree(id) then
+        openInventories[user_id] = id
+        INclient.openInventory(player, {"glovebox", true})
+        vRPin.getChestItems(id, player)
+        vRPclient.playAnim(player,{true,{{"mini@repair","fixing_a_player",1}},true})
+    else
+        vRPclient.notify(player,{"Torpedoul este folosit deja."})
+    end
+end
+
+function isChestFree(id)
+    for user_id, chestId in pairs(openInventories) do
+        if chestId == id then
+            return false
+        end
+    end
+
+    return true
+end
+
+function openChest(user_id, player, id, label)
+    if isChestFree(id) then
+        openInventories[user_id] = id
+        INclient.openInventory(player, {"chest", true})
+        vRPin.getChestItems(id, player, label)
+    else
+        vRPclient.notify(player,{"Chest is busy."})
+    end
+end
+exports("openChest", openChest)
+
+function vRPin.openDeposit(name, pos)
+    if not (name and pos) then return end
+    local player = source
+    local user_id = vRP.getUserId{player}
+    if not user_id then return end;
+    if vRP.tryPayment({user_id,Config.Depozite[name].accesPrice}) then
+        local label = 'deposit:'..name..':user-'..user_id;
+        openChest(user_id, player, label, name)
+    else
+        vRPclient.notify(player, {"Nu ai suficienti bani pentru a face acest lucru!"})
+    end
+end
+
+function vRPin.openChest(name, pos)
+    local user_id = vRP.getUserId({source})
+    if user_id ~= nil then
+        local id = "chest:".. name
+        if vRP.hasPermission({user_id, Config.Chests[name].permission}) then
+            openChest(user_id, source, id, name)
+        end
+    end
+end
+
+RegisterServerEvent('server$saveChests',function()
+    for k,v in pairs(Chests) do
+        vRP.setSData({k,json.encode(v)});
+    end
+end)
+
+exports("getChests",function()
+    return Chests;
+end)
+
+RegisterCommand('saveinventory',function(player)
+    if not player == 0 then return end;
+    for k,v in pairs(Chests) do
+        print(k.. " - saved");
+        vRP.setSData({k, json.encode(v)});
+    end
+end)
+
+function task_save_chests()
+    for k,v in pairs(Chests) do
+        vRP.setSData({k,json.encode(v)})
+    end
+    
+    print("^5[Framework]^0 Toate chest-urile au fost salvate!");
+    SetTimeout(5*60*1000, task_save_chests)
+end
+task_save_chests()
