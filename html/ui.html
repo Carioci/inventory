@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>vRP Inventory</title>
+    <link rel="stylesheet" type="text/css" href="css/ui.css">
+    <script src="js/config.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+    <script src="js/inventory.js"></script>
+</head>
+<body>
+    <div class="ui">
+        <div class="inventory">
+            <div id="info">
+                <div id="playerInfo">0/0KG</div>
+                <div id="otherInfo">0/0KG</div>
+            </div>
+
+            <div class="inventory-panel left-panel">
+                <div class="panel-header">
+                    <span class="panel-title">Inventar</span>
+                </div>
+                <div id="playerInventory" data-type="main"></div>
+            </div>
+
+            <div id="controls">
+                <div class="controls-div">
+                    <div class="logo-wrapper">
+                        <img src="img/logo.png" alt="" class="logo">
+                    </div>
+                    <input type="text" class="control" id="search" placeholder="Cauta item...">
+                    <input type="number" class="control" id="count" value="1">
+                    <div class="control" id="use">Foloseste</div>
+                    <div class="control" id="give">Ofera</div>
+                    <div class="control" id="drop">Arunca</div>
+                </div>
+            </div>
+
+            <div class="inventory-panel right-panel">
+                <div class="panel-header">
+                    <span class="panel-title" id="otherLabel">Altele</span>
+                </div>
+                <div id="otherInventory" data-type="second"></div>
+            </div>
+
+            <div id="description"></div>
+        </div>
+    </div>
+
+    <div id="hotbar"></div>
+    <div id="notifications"></div>
+
+</body>
+</html>

@@ -1,0 +1,239 @@
+<head>
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css">
+    <link rel="preload" as="style" href="style.css">
+    <link rel="preload" as="style" href="https://fonts.cdnfonts.com/css/space-grotesk">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/space-grotesk">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="https://kit.fontawesome.com/aef25c3e23.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="inventory">
+        <div class="bg-layer"></div>
+
+        <!-- <div class="glow-ellipse ge-1"></div>
+        <div class="glow-ellipse ge-2"></div>
+        <div class="glow-ellipse ge-3"></div>
+        <div class="glow-ellipse ge-4"></div>
+
+        <div class="vertical-text vt-left">////////////////////////////////////</div>
+        <div class="vertical-text vt-right">////////////////////////////////////</div>
+
+        <div class="scroll-track st-left"></div>
+        <div class="scroll-thumb sth-left"></div>
+        <div class="scroll-dot sd-left-top"></div>
+        <div class="scroll-dot sd-left-bot"></div>
+
+        <div class="scroll-track st-right"></div>
+        <div class="scroll-thumb sth-right"></div>
+        <div class="scroll-dot sd-right-top"></div>
+        <div class="scroll-dot sd-right-bot"></div>
+
+        <div class="side-line sl-left"></div>
+        <div class="side-line sl-right"></div> -->
+
+        <div class="header">
+            <div class="logo-wrap">
+                <img src="logo.png" alt="" class="logo-img">
+                <img src="logo.png" alt="" class="logo-img-blur" style="position: absolute; top: 0; left: 0;">
+            </div>
+            <div class="header-title-wrap">
+                <h1 class="header-title">INVENTORY</h1>
+                <p class="header-sub">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
+            </div>
+            <div class="system-badge">SYSTEM</div>
+            <div class="close-btn"><span>X</span></div>
+        </div>
+        <div class="header-line"></div>
+
+        <div data-inventory="player" class="column col-left">
+            <div class="cat-header">
+                <div class="cat-bar"></div>
+                <div class="cat-icon-wrap">
+                    <div class="cat-icon-bg"></div>
+                    <div class="cat-icon-img"><i class="fas fa-box"></i></div>
+                    </div>
+                    <div class="cat-label-wrap">
+                        <span class="cat-label">INVENTARUL TAU</span>
+                    </div>
+            </div>
+            <div class="weight-row">
+                <div class="weight-bg"></div>
+                <div class="weight-segments" id="player-weight-segments">
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg partial"></div>
+                    <div class="wseg empty"></div>
+                    <div class="wseg empty"></div>
+                </div>
+                <span class="weight-text" id="player-kg">55/100 KG</span>
+            </div>
+
+            <div class="grid-scroll">
+                <div class="item-grid player-items"></div>
+            </div>
+
+            <div class="fast-row" data-inventory="quick"></div>
+        </div>
+
+        <div class="column col-center">
+            <div class="cat-header">
+                <div class="cat-bar"></div>
+                <div class="cat-icon-wrap">
+                    <div class="cat-icon-bg"></div>
+                    <div class="cat-icon-img"><i class="fas fa-shield-halved"></i></div>
+                    </div>
+                    <div class="cat-label-wrap">
+                        <span class="cat-label">ECHIPAMENT</span>
+                    </div>
+            </div>
+            <p class="cat-sub">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
+
+            <div class="equip-block equip-left">
+                <div id="masca" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/mask.svg"></div>
+                    <span class="eq-label">MASCA</span>
+                </div>
+                <div id="ochelari" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/glasses.svg"></div>
+                    <span class="eq-label">OCHELARI</span>
+                </div>
+                <div id="tricou" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/shirt.svg"></div>
+                    <span class="eq-label">TRICOU</span>
+                </div>
+                <div id="jacheta" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/jacket.svg"></div>
+                    <span class="eq-label">JACHETA</span>
+                </div>
+            
+                <div id="lant" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/chain.svg"></div>
+                    <span class="eq-label">LANT</span>
+                </div>
+            </div>
+
+            <div class="equip-block equip-right">
+                <div id="vesta" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/vest.svg"></div>
+                    <span class="eq-label">VESTA</span>
+                </div>
+                <div id="pantaloni" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/pants.svg"></div>
+                    <span class="eq-label">PANTALONI</span>
+                </div>
+                <div id="papuci" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/shoes.svg"></div>
+                    <span class="eq-label">ADIDASI</span>
+                </div>
+                <div id="palarie" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/hat.svg"></div>
+                    <span class="eq-label">PALARIE</span>
+                </div>
+                <div id="manusi" class="eq-slot">
+                    <div class="eq-img"><img src="cloth/heart.svg"></div>
+                    <span class="eq-label">MANUSI</span>
+                </div>
+               
+            </div>
+        </div>
+
+        <div class="iteminfo-container">
+            <div class="ii-wrap">
+                <div class="ii-data">
+                    <header>
+                        <h1 id="iteminfo-name">ITEM NECUNOSCUT</h1>
+                        <p>KG <span id="iteminfo-weight">120</span></p>
+                    </header>
+                    <hr>
+                </div>
+                <p id="iteminfo-desc">Acest item nu are o descriere definita.</p>
+                <div class="ii-options">
+                    <div class="ii-opt" id="item-use"><span>FOLOSESTE</span></div>
+                    <div class="ii-opt" id="item-give"><span>OFERA</span></div>
+                    <div class="ii-opt" id="item-drop"><span>ARUNCA</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div data-inventory="other" class="column col-right">
+            <div class="cat-header">
+                <div class="cat-bar"></div>
+                <div class="cat-icon-wrap">
+                    <div class="cat-icon-bg"></div>
+                    <div class="cat-icon-img"><i class="fas fa-boxes-stacked"></i></div>
+                    </div>
+                    <div class="cat-label-wrap">
+                        <span class="cat-label">ALT INVENTAR</span>
+                    </div>
+            </div>
+            <p class="cat-sub">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p>
+
+            <div class="weight-row">
+                <div class="weight-bg"></div>
+                <div class="weight-segments" id="other-weight-segments">
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg filled"></div>
+                    <div class="wseg partial"></div>
+                    <div class="wseg empty"></div>
+                    <div class="wseg empty"></div>
+                </div>
+                <span class="weight-text" id="other-kg">0/100 KG</span>
+            </div>
+
+            <div class="grid-scroll">
+                <div class="item-grid other-items"></div>
+            </div>
+        </div>
+
+        <div class="util-buttons">
+            <div class="util-btn" id="ofera-bani">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Ofera Banii</span>
+            </div>
+            <div class="util-btn" id="perchezitioneaza" style="display:none;">
+                <i class="fa-solid fa-gun"></i>
+                <span>Perchezitioneaza</span>
+            </div>
+            <div class="util-btn" id="cere-portbagaj">
+                <i class="fa-solid fa-car"></i>
+                <span>Cere Portbagaj</span>
+            </div>
+            <div class="util-btn" id="cere-torpedou" style="display:none;">
+                <i class="fa-solid fa-car"></i>
+                <span>Cere Torpedou</span>
+            </div>
+        </div>
+
+        <div class="prompt-wrapper" style="display:none;">
+            <div class="inventory-prompt">
+                <div class="prompt-header">
+                    <div class="prompt-title" id="prompt-title">CAT OFERI?</div>
+                    <div class="prompt-desc" id="prompt-description">CANTITATE ITEM 25X</div>
+                </div>
+                <div class="prompt-price" id="prompt-price" style="display:none;"></div>
+                <input type="number" id="prompt-input" placeholder="INTRODU O CANTITATE">
+                <div class="prompt-info">
+                    <i class="fa-regular fa-circle-question"></i>
+                    <p>Numarul introdus trebuie sa fie unul mai mare de 0. Cifrele negative nu sunt luate in considerare</p>
+                </div>
+                <div class="prompt-btn" id="prompt-button">
+                    <i class="fa-solid fa-check"></i>
+                    <span>CONFIRM</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
